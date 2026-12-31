@@ -154,9 +154,13 @@
     .question-area { display:flex; flex-direction:column; justify-content:center; padding:45px 58px; }
     .question-count { color:var(--primary); font-size:12px; font-weight:900; text-transform:uppercase; letter-spacing:.12em; }
     .question-area h2 { max-width:720px; margin:12px 0 26px; font:700 clamp(27px,3.5vw,39px)/1.18 Georgia,"Times New Roman",serif; letter-spacing:-.025em; }
+    .question-definition { margin:0 0 16px; padding:14px 16px; border:1px solid var(--line); border-radius:14px; background:#fff; line-height:1.6; }
+    .question-definition p { margin:0; }
+    .question-definition p + p { margin-top:8px; }
+    .question-definition-ar { direction:rtl; text-align:right; unicode-bidi:plaintext; font-family:Tahoma,Arial,sans-serif; }
     .learning-tip { margin:0 0 18px; padding:13px 15px; border:1px solid #e5e3ff; border-radius:13px; color:#484681; background:#f6f5ff; font-size:14px; line-height:1.55; }
     .learning-tip strong { color:var(--primary-dark); }
-    .learning-tip-ar, .feedback-ar { display:block; margin-top:8px; direction:rtl; text-align:right; unicode-bidi:plaintext; font-family:Tahoma,Arial,sans-serif; line-height:1.7; }
+    .learning-tip-ar, .learning-clue-ar, .feedback-ar { display:block; margin-top:8px; direction:rtl; text-align:right; unicode-bidi:plaintext; font-family:Tahoma,Arial,sans-serif; line-height:1.7; }
     .learning-tip-ar { color:#484681; }
     .options { display:grid; grid-template-columns:1fr 1fr; gap:11px; }
     .option {
@@ -295,6 +299,10 @@
         <div class="question-area">
           <div class="question-count" id="questionCount"></div>
           <h2 id="questionText"></h2>
+          <div class="question-definition" id="questionDefinition" hidden>
+            <p><strong>Definition (English):</strong> <span id="questionMeaningEnglish"></span></p>
+            <p class="question-definition-ar" lang="ar" dir="rtl"><strong>المعنى بالعربية:</strong> <span id="questionMeaningArabic"></span></p>
+          </div>
           <div class="learning-tip" id="learningTip" role="note"></div>
           <div class="options" id="options"></div>
           <div class="feedback" id="feedback" aria-live="polite"></div>
@@ -325,6 +333,7 @@
   <script src="./level4-question-bank.js"></script>
   <script src="./unit7-fashion-questions.js"></script>
   <script src="./unlock3-vocabulary.js"></script>
+  <script src="./unlock3-vocabulary-arabic.js"></script>
   <script>
     const levels = [
       {
@@ -916,8 +925,13 @@
 
     function buildVocabularyQuestionSet(unit) {
       const bank = window.UNLOCK3_VOCABULARY;
+      const arabicBank = window.UNLOCK3_VOCABULARY_ARABIC;
       if (!Array.isArray(bank) || bank.length !== 414) {
         throw new Error("The eight-unit vocabulary library could not be loaded.");
+      }
+      if (!arabicBank || Array.from({ length: 8 }, (_, index) => arabicBank[index + 1])
+        .some(translations => !Array.isArray(translations))) {
+        throw new Error("The Arabic vocabulary definitions could not be loaded.");
       }
       let selected;
       if (unit) {
@@ -937,6 +951,11 @@
 
       return shuffleQuestions(selected).map(item => {
         const unitWords = bank.filter(candidate => candidate.unit === item.unit);
+        const arabicMeanings = arabicBank[item.unit];
+        const arabicMeaning = arabicMeanings && arabicMeanings[unitWords.indexOf(item)];
+        if (!arabicMeaning) {
+          throw new Error(`The Arabic definition for "${item.word}" in Unit ${item.unit} is missing.`);
+        }
         let distractors = unitWords.filter(candidate =>
           candidate.word.toLowerCase() !== item.word.toLowerCase() &&
           candidate.meaning.toLowerCase() !== item.meaning.toLowerCase()
@@ -953,7 +972,7 @@
         ]);
         const example = item.sentence ? item.sentence.replace("_", item.word) : "";
         return {
-          q: `Choose the word that matches this meaning: ${item.meaning}`,
+          q: "Choose the word that matches the definitions below.",
           o: choices,
           a: choices.indexOf(item.word),
           unit: item.unit,
@@ -961,7 +980,9 @@
           topic: `${item.unitTitle} vocabulary`,
           vocabularyWord: item.word,
           vocabularyMeaning: item.meaning,
+          vocabularyMeaningAr: arabicMeaning,
           vocabularyExample: example,
+          vocabularyClue: item.sentence ? item.sentence.replace("_", "_____") : "",
           explanation: `"${item.word}" means ${item.meaning}.${example ? ` Example: ${example}` : ""}`,
           hint: "Use the definition and topic clues to think of a word with this meaning.",
           section: `Unit ${item.unit} · ${item.unitTitle} vocabulary`
@@ -1014,6 +1035,15 @@
       const sectionLabel = item.section && item.section !== currentSetTitle ? ` · ${item.section}` : "";
       document.getElementById("questionCount").textContent = `${levels[currentLevel].shortTitle}${currentLevel === 3 ? ` · ${currentSetTitle}` : ""}${sectionLabel} · Question ${currentQuestion + 1}`;
       document.getElementById("questionText").textContent = item.q;
+      const definition = document.getElementById("questionDefinition");
+      definition.hidden = !item.vocabularyWord;
+      if (item.vocabularyWord) {
+        document.getElementById("questionMeaningEnglish").textContent = item.vocabularyMeaning;
+        document.getElementById("questionMeaningArabic").textContent = item.vocabularyMeaningAr;
+      } else {
+        document.getElementById("questionMeaningEnglish").textContent = "";
+        document.getElementById("questionMeaningArabic").textContent = "";
+      }
       const genericTip = currentLevel === 0
         ? "Read the whole question, identify what it asks, and compare every option with the context."
         : currentLevel === 1
@@ -1023,6 +1053,11 @@
       const tip = (vocabTip && vocabTip.en) || learningTips[item.topic || item.t] ||
         (englishStageTips[currentLevel] && englishStageTips[currentLevel][currentQuestion]) ||
         genericTip;
+      const clue = item.vocabularyWord
+        ? item.vocabularyClue
+          ? `Complete the example sentence: ${item.vocabularyClue}`
+          : `The answer starts with "${item.vocabularyWord[0]}" and has ${item.vocabularyWord.replace(/[ -]/g, "").length} letters.`
+        : "";
       const arabicGenericTip = currentLevel === 0
         ? "اقرأ السؤال كاملًا، وحدد المطلوب، ثم قارن كل خيار بسياق السؤال."
         : currentLevel === 1
@@ -1034,13 +1069,21 @@
       const tipElement = document.getElementById("learningTip");
       tipElement.replaceChildren();
       const tipLabel = document.createElement("strong");
-      tipLabel.textContent = "Before you answer · Quick tip: ";
+      tipLabel.textContent = item.vocabularyWord ? "Before you answer · Clue: " : "Before you answer · Quick tip: ";
       const tipArabic = document.createElement("span");
       tipArabic.className = "learning-tip-ar";
       tipArabic.lang = "ar";
       tipArabic.dir = "rtl";
-      tipArabic.textContent = `قبل الإجابة · نصيحة سريعة: ${arabicTip}`;
-      tipElement.append(tipLabel, document.createTextNode(tip), tipArabic);
+      if (item.vocabularyWord) {
+        const clueArabic = item.vocabularyClue
+          ? `أكمل جملة المثال لتساعدك على تخمين الكلمة: ${item.vocabularyClue}`
+          : `تبدأ الإجابة بحرف ${item.vocabularyWord[0]} وتتكون من ${item.vocabularyWord.replace(/[ -]/g, "").length} أحرف.`;
+        tipArabic.textContent = `قبل الإجابة · تلميح: ${clueArabic}`;
+        tipElement.append(tipLabel, document.createTextNode(clue), tipArabic);
+      } else {
+        tipArabic.textContent = `قبل الإجابة · نصيحة سريعة: ${arabicTip}`;
+        tipElement.append(tipLabel, document.createTextNode(tip), tipArabic);
+      }
       document.getElementById("progressText").textContent = `${currentQuestion + 1} / ${total}`;
       document.getElementById("progressBar").style.width = `${((currentQuestion + 1) / total) * 100}%`;
       document.getElementById("feedback").textContent = "";
@@ -1114,7 +1157,7 @@
     function getArabicQuestionExplanation(item) {
       if (item.vocabularyWord) {
         const example = item.vocabularyExample ? `، مثال: «${item.vocabularyExample}»` : "";
-        return `معنى كلمة «${item.vocabularyWord}» هو: ${item.vocabularyMeaning}${example}`;
+        return `الإجابة الصحيحة: «${item.vocabularyWord}». المعنى الكامل بالإنجليزية: ${item.vocabularyMeaning}. المعنى الكامل بالعربية: ${item.vocabularyMeaningAr}${example}`;
       }
       return arabicLearningTips[item.topic || item.t] ||
         (arabicStageHints[currentLevel] && arabicStageHints[currentLevel][currentQuestion]) ||
