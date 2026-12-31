@@ -123,6 +123,17 @@
     .level-action .level-status { margin-top:8px; }
     .level-status { text-align:right; color:var(--muted); font-size:12px; font-weight:800; }
     .level-status strong { display:block; margin-bottom:4px; color:var(--green); font-size:14px; }
+    .library { display:none; min-height:600px; padding:42px 48px 52px; }
+    .library.active { display:block; }
+    .library-head { display:flex; align-items:flex-end; justify-content:space-between; gap:18px; margin-bottom:25px; }
+    .library-head h2 { margin:8px 0; font:700 clamp(32px,4vw,46px)/1.1 Georgia,"Times New Roman",serif; letter-spacing:-.035em; }
+    .library-head p { margin:6px 0 0; color:var(--muted); }
+    .library-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+    .library-card { display:flex; align-items:center; gap:15px; min-height:88px; padding:15px; border:1px solid var(--line); border-radius:16px; color:var(--ink); background:#fff; text-align:left; transition:.16s; }
+    .library-card:hover { border-color:#c4c0fa; background:#fbfaff; transform:translateY(-2px); }
+    .library-icon { flex:0 0 46px; width:46px; height:46px; display:grid; place-items:center; border-radius:14px; background:#efefff; font-size:22px; }
+    .library-card strong { display:block; margin-bottom:4px; font-size:15px; }
+    .library-card small { color:var(--muted); font-size:12px; line-height:1.4; }
     .quiz { display:none; min-height:610px; }
     .quiz.active { display:grid; grid-template-columns:270px 1fr; }
     .sidebar { padding:34px 26px; border-right:1px solid var(--line); background:#fbfbff; }
@@ -132,7 +143,7 @@
     .progress-title { display:flex; justify-content:space-between; margin:14px 0 8px; color:var(--muted); font-size:12px; font-weight:750; }
     .progress-track { height:8px; overflow:hidden; border-radius:999px; background:#e7e7f1; }
     .progress-bar { width:0; height:100%; border-radius:inherit; background:linear-gradient(90deg,var(--primary),#a395ff); transition:width .3s; }
-    .dots { display:grid; grid-template-columns:repeat(5,1fr); gap:7px; margin-top:20px; }
+    .dots { display:grid; grid-template-columns:repeat(10,1fr); gap:7px; margin-top:20px; }
     .dot { display:grid; aspect-ratio:1; place-items:center; border:1px solid var(--line); border-radius:9px; color:var(--muted); background:white; font-size:10px; font-weight:800; }
     .dot.current { border-color:var(--primary); color:var(--primary); background:#efefff; }
     .dot.done { border-color:#bfe8d7; color:var(--green); background:#edfaf5; }
@@ -152,7 +163,7 @@
     .option-letter { flex:0 0 36px; width:36px; height:36px; display:grid; place-items:center; border-radius:10px; color:var(--muted); background:#f2f3f7; font-size:12px; }
     .option.correct .option-letter { color:white; background:var(--green); }
     .option.wrong .option-letter { color:white; background:var(--red); }
-    .feedback { min-height:25px; margin:13px 0 9px; color:var(--muted); font-size:14px; font-weight:750; }
+    .feedback { min-height:25px; margin:13px 0 9px; padding:10px 12px; border-radius:12px; color:var(--muted); background:#f5f6fa; font-size:14px; font-weight:650; line-height:1.5; }
     .feedback.good { color:var(--green); }
     .feedback.bad { color:var(--red); }
     .question-actions { display:flex; justify-content:space-between; align-items:center; gap:12px; min-height:52px; }
@@ -185,6 +196,9 @@
       .level-icon { width:48px; height:48px; border-radius:14px; }
       .level-action { grid-column:1/-1; }
       .level-status { grid-column:1/-1; text-align:left; }
+      .library { padding:30px 22px 38px; }
+      .library-head { align-items:flex-start; flex-direction:column; }
+      .library-grid { grid-template-columns:1fr; }
       .quiz.active { grid-template-columns:1fr; }
       .sidebar { padding:17px 21px; border-right:0; border-bottom:1px solid var(--line); }
       .student-name { margin-bottom:12px; font-size:21px; }
@@ -244,6 +258,18 @@
         <div class="level-list" id="levelList"></div>
       </section>
 
+      <section class="library" id="unitLibrary" aria-labelledby="libraryTitle">
+        <div class="library-head">
+          <div>
+            <div class="eyebrow">Unlock 3 · Practice library</div>
+            <h2 id="libraryTitle">Choose a question set</h2>
+            <p>Study a complete unit bank, practise fashion, or try a mixed review.</p>
+          </div>
+          <button class="secondary-btn" id="libraryBack">← All levels</button>
+        </div>
+        <div class="library-grid" id="unitList"></div>
+      </section>
+
       <section class="quiz" id="quiz" aria-labelledby="questionText">
         <aside class="sidebar">
           <div class="student-label">Learner</div>
@@ -286,6 +312,7 @@
   </main>
 
   <script src="./level4-question-bank.js"></script>
+  <script src="./unit7-fashion-questions.js"></script>
   <script>
     const levels = [
       {
@@ -373,9 +400,9 @@
       {
         title: "Unlock 3",
         shortTitle: "Unlock 3",
-        description: "An advanced 100-question review of Units 1–8, with an optional listening practice clip.",
+        description: "Choose a mixed review, practise every question in a unit bank, or explore Unit 7 Fashion.",
         icon: "🎓",
-        questionCount: 100,
+        questionCount: "10 question sets",
         questions: []
       }
     ];
@@ -394,6 +421,8 @@
     let studentId = "";
     let currentLevel = 0;
     let currentQuestion = 0;
+    let currentMode = "";
+    let currentSetTitle = "";
     let score = 0;
     let answered = false;
     let bestScores = {};
@@ -421,6 +450,7 @@
     function showDashboard() {
       quiz.classList.remove("active");
       results.classList.remove("active");
+      document.getElementById("unitLibrary").classList.remove("active");
       dashboard.classList.add("active");
       renderLevels();
       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -430,31 +460,86 @@
       const list = document.getElementById("levelList");
       list.innerHTML = levels.map((level, index) => {
         const best = bestScores[index];
-          const bestPercentage = best ? best.percentage : undefined;
-          const status = best === undefined ? "" : `<div class="level-status"><strong>Best: ${bestPercentage}%</strong></div>`;
-          const action = `<button class="primary-btn" data-level="${index}">${best === undefined ? "Start stage →" : "Replay stage ↻"}</button>`;
-          return `<article class="level-card available">
+        const bestPercentage = best ? best.percentage : undefined;
+        const status = best === undefined || index === 3 ? "" : `<div class="level-status"><strong>Best: ${bestPercentage}%</strong></div>`;
+        const actionText = index === 3 ? "Explore library →" : best === undefined ? "Start stage →" : "Replay stage ↻";
+        const action = `<button class="primary-btn" data-level="${index}">${actionText}</button>`;
+        return `<article class="level-card available">
           <div class="level-icon" aria-hidden="true">${level.icon}</div>
-            <div><h3 class="level-title">${level.title}</h3><p class="level-description">${level.description}</p><div class="level-meta">${level.questionCount || level.questions.length} questions</div></div>
-            <div class="level-action">${action}${status}</div>
+          <div><h3 class="level-title">${level.title}</h3><p class="level-description">${level.description}</p><div class="level-meta">${typeof level.questionCount === "string" ? level.questionCount : `${level.questionCount || level.questions.length} questions`}</div></div>
+          <div class="level-action">${action}${status}</div>
         </article>`;
       }).join("");
-      list.querySelectorAll("[data-level]").forEach(button =>
-        button.addEventListener("click", () => startLevel(Number(button.dataset.level)))
+      list.querySelectorAll("[data-level]").forEach(button => {
+        button.addEventListener("click", () => {
+          const levelIndex = Number(button.dataset.level);
+          if (levelIndex === 3) showUnitLibrary();
+          else startLevel(levelIndex);
+        });
+      });
+    }
+
+    function showUnitLibrary() {
+      dashboard.classList.remove("active");
+      quiz.classList.remove("active");
+      results.classList.remove("active");
+      document.getElementById("unitLibrary").classList.add("active");
+      renderUnitLibrary();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function renderUnitLibrary() {
+      if (!Array.isArray(window.LEVEL4_QUESTION_BANK)) {
+        throw new Error("The question library could not be loaded.");
+      }
+      const unitCards = Array.from({ length: 8 }, (_, index) => {
+        const unit = index + 1;
+        const count = window.LEVEL4_QUESTION_BANK.filter(item => item.u === unit).length;
+        return { mode: `unit-${unit}`, title: `Unit ${unit}`, description: `${count} questions · complete unit bank`, icon: "📘" };
+      });
+      const sets = [
+        { mode: "mixed", title: "Mixed Review", description: "100 questions · balanced across Units 1–8", icon: "🎓" },
+        ...unitCards,
+        { mode: "fashion", title: "Unit 7 · Fashion", description: "40 questions · grammar, expressions, and fashion vocabulary", icon: "👗" }
+      ];
+      document.getElementById("unitList").innerHTML = sets.map(set => `
+        <button class="library-card" data-mode="${set.mode}">
+          <span class="library-icon" aria-hidden="true">${set.icon}</span>
+          <span><strong>${set.title}</strong><small>${set.description}</small></span>
+        </button>
+      `).join("");
+      document.querySelectorAll("#unitList [data-mode]").forEach(button =>
+        button.addEventListener("click", () => startLevel(3, button.dataset.mode))
       );
     }
 
-    function startLevel(levelIndex) {
+    function startLevel(levelIndex, mode = "") {
       if (levelIndex < 0 || levelIndex >= levels.length) return;
       currentLevel = levelIndex;
+      currentMode = mode;
       currentQuestion = 0;
       score = 0;
+      currentSetTitle = "";
       if (currentLevel === 3) {
-        levels[currentLevel].questions = buildLevel4QuestionSet();
+        const selectedSet = mode || "mixed";
+        if (selectedSet === "mixed") {
+          currentSetTitle = "Mixed Review";
+          levels[currentLevel].questions = buildLevel4QuestionSet();
+        } else if (selectedSet === "fashion") {
+          currentSetTitle = "Unit 7 · Fashion";
+          levels[currentLevel].questions = buildFashionQuestionSet();
+        } else {
+          const unit = Number(selectedSet.replace("unit-", ""));
+          currentSetTitle = `Unit ${unit} · Full bank`;
+          levels[currentLevel].questions = buildLevel4UnitQuestionSet(unit);
+        }
       }
       dashboard.classList.remove("active");
+      document.getElementById("unitLibrary").classList.remove("active");
       quiz.classList.add("active");
-      document.getElementById("levelKicker").textContent = levels[currentLevel].shortTitle;
+      document.getElementById("levelKicker").textContent = currentLevel === 3
+        ? `${levels[currentLevel].shortTitle} · ${currentSetTitle}`
+        : levels[currentLevel].shortTitle;
       document.getElementById("audioPractice").hidden = currentLevel !== 3;
       renderQuestion();
       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -481,12 +566,38 @@
         const j = Math.floor(Math.random() * (i + 1));
         [selected[i], selected[j]] = [selected[j], selected[i]];
       }
-      return selected.map(item => ({
+      return selected.map(formatLevel4Question);
+    }
+
+    function buildLevel4UnitQuestionSet(unit) {
+      const unitQuestions = window.LEVEL4_QUESTION_BANK.filter(item => item.u === unit);
+      if (!unitQuestions.length) throw new Error(`No questions are available for Unit ${unit}.`);
+      for (let i = unitQuestions.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [unitQuestions[i], unitQuestions[j]] = [unitQuestions[j], unitQuestions[i]];
+      }
+      return unitQuestions.map(formatLevel4Question);
+    }
+
+    function formatLevel4Question(item) {
+      return {
         q: item.q,
         o: item.o,
         a: item.a,
         explanation: item.e,
-        hint: "Think about the grammar or vocabulary point from this unit."
+        hint: "Think about the grammar or vocabulary point from this unit.",
+        section: `Unit ${item.u} · ${item.t}`
+      };
+    }
+
+    function buildFashionQuestionSet() {
+      if (!Array.isArray(window.UNLOCK3_FASHION_QUESTIONS) || window.UNLOCK3_FASHION_QUESTIONS.length !== 40) {
+        throw new Error("The Unit 7 fashion question set could not be loaded.");
+      }
+      return window.UNLOCK3_FASHION_QUESTIONS.map(item => ({
+        ...item,
+        section: "Unit 7 · Fashion",
+        explanation: item.e
       }));
     }
 
@@ -494,7 +605,8 @@
       answered = false;
       const item = levels[currentLevel].questions[currentQuestion];
       const total = levels[currentLevel].questions.length;
-      document.getElementById("questionCount").textContent = `${levels[currentLevel].shortTitle} · Question ${currentQuestion + 1}`;
+      const sectionLabel = item.section && item.section !== currentSetTitle ? ` · ${item.section}` : "";
+      document.getElementById("questionCount").textContent = `${levels[currentLevel].shortTitle}${currentLevel === 3 ? ` · ${currentSetTitle}` : ""}${sectionLabel} · Question ${currentQuestion + 1}`;
       document.getElementById("questionText").textContent = item.q;
       document.getElementById("progressText").textContent = `${currentQuestion + 1} / ${total}`;
       document.getElementById("progressBar").style.width = `${((currentQuestion + 1) / total) * 100}%`;
@@ -541,7 +653,7 @@
           : "Excellent — that's correct!";
         feedback.className = "feedback good";
       } else {
-        feedback.textContent = `Good try — the answer is ${item.o[item.a]}.${item.explanation ? ` ${item.explanation}` : ""}`;
+        feedback.textContent = `Good try — the answer is ${item.o[item.a]}.${item.explanation ? ` Learning note: ${item.explanation}` : ""}`;
         feedback.className = "feedback bad";
       }
       nextBtn.disabled = false;
@@ -571,9 +683,10 @@
       results.classList.add("active");
       const total = levels[currentLevel].questions.length;
       const percentage = Math.round((score / total) * 100);
-      const previousBest = bestScores[currentLevel];
+      const scoreKey = currentLevel === 3 ? `${currentLevel}:${currentMode}` : currentLevel;
+      const previousBest = bestScores[scoreKey];
       if (!previousBest || score / total > previousBest.score / previousBest.total) {
-        bestScores[currentLevel] = { score, total, percentage };
+        bestScores[scoreKey] = { score, total, percentage };
       }
       const completedBest = Object.values(bestScores);
       const overallScore = completedBest.reduce((sum, result) => sum + result.score, 0);
@@ -581,7 +694,7 @@
       const overallPercentage = Math.round((overallScore / overallTotal) * 100);
       document.getElementById("scoreValue").textContent = `${score}/${total}`;
       document.getElementById("scoreRing").style.setProperty("--score-angle", `${(score / total) * 360}deg`);
-      document.getElementById("resultEyebrow").textContent = `${levels[currentLevel].shortTitle} · ${percentage}%`;
+      document.getElementById("resultEyebrow").textContent = `${levels[currentLevel].shortTitle}${currentLevel === 3 ? ` · ${currentSetTitle}` : ""} · ${percentage}%`;
       document.getElementById("resultTitle").textContent = percentage >= 70 ? "Great work! 🌟" : "Nice practice! 🌱";
       document.getElementById("resultMessage").textContent = `${studentName}, you scored ${score} out of ${total}. Your best cumulative score so far is ${overallScore}/${overallTotal} (${overallPercentage}%). All stages remain open — choose another or practise this one again.`;
       sendResult(percentage, overallScore, overallTotal, overallPercentage);
@@ -597,12 +710,12 @@
           method: "POST",
           headers: { "Content-Type": "application/json", "Accept": "application/json" },
           body: JSON.stringify({
-            _subject: `English Adventure: ${levels[currentLevel].shortTitle} — ${studentName} (${studentId})`,
+            _subject: `English Adventure: ${levels[currentLevel].shortTitle}${currentLevel === 3 ? ` — ${currentSetTitle}` : ""} — ${studentName} (${studentId})`,
             _template: "table",
             _captcha: "false",
             Student_Name: studentName,
             University_Number: studentId,
-            Level: levels[currentLevel].title,
+            Level: `${levels[currentLevel].title}${currentLevel === 3 ? ` — ${currentSetTitle}` : ""}`,
             Score: `${score}/${levels[currentLevel].questions.length}`,
             Percentage: `${percentage}%`,
             Cumulative_Best_Score: `${overallScore}/${overallTotal}`,
@@ -622,9 +735,11 @@
     }
 
     document.getElementById("resultPrimary").addEventListener("click", () => {
-      startLevel(currentLevel);
+      if (currentLevel === 3) startLevel(currentLevel, currentMode);
+      else startLevel(currentLevel);
     });
     document.getElementById("levelsBtn").addEventListener("click", showDashboard);
+    document.getElementById("libraryBack").addEventListener("click", showDashboard);
     startBtn.addEventListener("click", begin);
     nameInput.addEventListener("input", updateStartButton);
     idInput.addEventListener("input", updateStartButton);
