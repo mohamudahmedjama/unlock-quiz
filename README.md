@@ -2,7 +2,7 @@
 
 Public ESL quiz for Mohamud Jama's students. Unlock 3 includes a mixed review,
 full grammar question banks for Units 1–8, Unit 7 Fashion practice, and a
-separate eight-unit vocabulary library. The vocabulary library contains 414
+separate Unlock 3 B1 CEFR vocabulary library for Units 1–8. It contains 414
 words with definitions and 80 supplied example sentences. Each practice
 question shows a short learning tip in English and Arabic before the student
 answers, then feedback and an explanation in both languages afterward.
