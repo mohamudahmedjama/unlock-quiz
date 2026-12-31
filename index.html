@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#4f46e5">
+  <meta name="progress-tracker-url" content="">
   <link rel="icon" href="data:,">
   <title>English Adventure — Mohamud Jama</title>
   <style>
@@ -68,6 +69,7 @@
       padding:0 15px; color:var(--ink); background:white; outline:none; transition:.2s;
     }
     .name-row input:focus { border-color:var(--primary); box-shadow:0 0 0 4px rgba(79,70,229,.1); }
+    .privacy-note { max-width:520px; margin:11px 0 0; color:var(--muted); font-size:12px; line-height:1.5; }
     .primary-btn {
       min-height:52px; border:0; border-radius:14px; padding:0 20px; color:white;
       background:var(--primary); font-weight:850; box-shadow:0 10px 24px rgba(79,70,229,.2);
@@ -239,6 +241,7 @@
             <input id="studentId" type="text" maxlength="40" placeholder="University number *" aria-label="University number" autocomplete="off" required>
             <button class="primary-btn" id="startBtn" disabled>Show my levels →</button>
           </div>
+          <p class="privacy-note">Your name, university number, answers and scores are used by Mohamud Jama to track learning progress. The progress sheet is private to your teacher unless shared with university management.</p>
         </div>
         <div class="welcome-art" aria-hidden="true">
           <div class="sun"></div><div class="cloud one"></div><div class="cloud two"></div>
@@ -301,6 +304,7 @@
           <div class="eyebrow" id="resultEyebrow">Level complete</div>
           <h2 id="resultTitle">Great effort!</h2>
           <p id="resultMessage"></p>
+          <p class="email-status" id="trackerStatus" aria-live="polite"></p>
           <p class="email-status" id="emailStatus"></p>
           <div class="result-actions">
             <button class="primary-btn" id="resultPrimary">Continue →</button>
@@ -408,6 +412,7 @@
     ];
 
     const teacherEmail = "mohamud.jama@alasala.edu.sa";
+    const progressTrackerUrl = document.querySelector('meta[name="progress-tracker-url"]').content.trim();
     const welcome = document.getElementById("welcome");
     const dashboard = document.getElementById("dashboard");
     const quiz = document.getElementById("quiz");
@@ -423,6 +428,8 @@
     let currentQuestion = 0;
     let currentMode = "";
     let currentSetTitle = "";
+    let currentAttemptId = "";
+    let currentResponses = [];
     let score = 0;
     let answered = false;
     let bestScores = {};
@@ -518,6 +525,8 @@
       currentLevel = levelIndex;
       currentMode = mode;
       currentQuestion = 0;
+      currentAttemptId = `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+      currentResponses = [];
       score = 0;
       currentSetTitle = "";
       if (currentLevel === 3) {
@@ -584,6 +593,9 @@
         q: item.q,
         o: item.o,
         a: item.a,
+        unit: item.u,
+        skill: "Grammar",
+        topic: item.t,
         explanation: item.e,
         hint: "Think about the grammar or vocabulary point from this unit.",
         section: `Unit ${item.u} · ${item.t}`
@@ -594,8 +606,21 @@
       if (!Array.isArray(window.UNLOCK3_FASHION_QUESTIONS) || window.UNLOCK3_FASHION_QUESTIONS.length !== 40) {
         throw new Error("The Unit 7 fashion question set could not be loaded.");
       }
-      return window.UNLOCK3_FASHION_QUESTIONS.map(item => ({
+      const topics = [
+        ...Array(3).fill("Present perfect"),
+        ...Array(5).fill("Already, just, yet and still"),
+        ...Array(3).fill("Emphatic do, does and did"),
+        ...Array(13).fill("Multi-word prepositions"),
+        "Brand", "Retailers", "Manufacturers", "Consumers",
+        "Supply chain", "Labour costs", "Thrifting", "Second-hand clothes",
+        "Sustainable fashion", "Business profit", "Fabric", "Collections",
+        "Dress codes", "Tailoring", "Formal and casual style", "Fashion trends and fast fashion"
+      ];
+      return window.UNLOCK3_FASHION_QUESTIONS.map((item, index) => ({
         ...item,
+        unit: 7,
+        skill: index < 24 ? "Grammar" : "Vocabulary",
+        topic: topics[index],
         section: "Unit 7 · Fashion",
         explanation: item.e
       }));
@@ -640,6 +665,18 @@
       answered = true;
       const selected = Number(button.dataset.index);
       const item = levels[currentLevel].questions[currentQuestion];
+      const section = currentLevel === 3 ? currentSetTitle : levels[currentLevel].shortTitle;
+      currentResponses.push({
+        number: currentQuestion + 1,
+        unit: String(item.unit || item.u || section),
+        skill: item.skill || "Mixed",
+        topic: item.topic || item.t || item.section || "General practice",
+        question: item.q,
+        selectedAnswer: item.o[selected],
+        correctAnswer: item.o[item.a],
+        correct: selected === item.a,
+        explanation: item.explanation || item.e || ""
+      });
       const feedback = document.getElementById("feedback");
       document.querySelectorAll(".option").forEach((option, index) => {
         option.disabled = true;
@@ -696,15 +733,66 @@
       document.getElementById("scoreRing").style.setProperty("--score-angle", `${(score / total) * 360}deg`);
       document.getElementById("resultEyebrow").textContent = `${levels[currentLevel].shortTitle}${currentLevel === 3 ? ` · ${currentSetTitle}` : ""} · ${percentage}%`;
       document.getElementById("resultTitle").textContent = percentage >= 70 ? "Great work! 🌟" : "Nice practice! 🌱";
-      document.getElementById("resultMessage").textContent = `${studentName}, you scored ${score} out of ${total}. Your best cumulative score so far is ${overallScore}/${overallTotal} (${overallPercentage}%). All stages remain open — choose another or practise this one again.`;
-      sendResult(percentage, overallScore, overallTotal, overallPercentage);
+      document.getElementById("resultMessage").textContent = `${studentName}, you scored ${score} out of ${total}. Your best cumulative score in this session is ${overallScore}/${overallTotal} (${overallPercentage}%). All stages remain open — choose another or practise this one again.`;
+      document.getElementById("trackerStatus").textContent = "";
+      document.getElementById("emailStatus").textContent = "";
+      const report = {
+        attemptId: currentAttemptId,
+        submittedAt: new Date().toISOString(),
+        student: { name: studentName, id: studentId },
+        quizSet: `${levels[currentLevel].shortTitle}${currentLevel === 3 ? ` — ${currentSetTitle}` : ""}`,
+        score,
+        total,
+        answers: currentResponses
+      };
+      sendProgressToSheet(report);
+      sendResult(percentage, overallScore, overallTotal, overallPercentage, report);
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
-    async function sendResult(percentage, overallScore, overallTotal, overallPercentage) {
+    function summarizeMistakes(answers) {
+      const topics = new Map();
+      answers.forEach(answer => {
+        const key = `${answer.unit} · ${answer.skill} · ${answer.topic}`;
+        const counts = topics.get(key) || { total: 0, incorrect: 0 };
+        counts.total++;
+        if (!answer.correct) counts.incorrect++;
+        topics.set(key, counts);
+      });
+      return [...topics.entries()]
+        .filter(([, counts]) => counts.incorrect)
+        .map(([topic, counts]) => `${topic}: ${counts.incorrect}/${counts.total} incorrect`);
+    }
+
+    async function sendProgressToSheet(report) {
+      const status = document.getElementById("trackerStatus");
+      if (!progressTrackerUrl) {
+        status.textContent = "Your teacher's private progress tracker has not been connected yet.";
+        status.style.color = "var(--red)";
+        return;
+      }
+      status.textContent = "Sending your progress report to your teacher's private tracker...";
+      status.style.color = "var(--muted)";
+      try {
+        await fetch(progressTrackerUrl, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=UTF-8" },
+          body: JSON.stringify(report)
+        });
+        status.textContent = "Your progress report was sent, but this quiz cannot confirm that it was saved. Your teacher can check the private tracker.";
+        status.style.color = "var(--muted)";
+      } catch (error) {
+        status.textContent = "We could not reach the private progress tracker. Please tell your teacher.";
+        status.style.color = "var(--red)";
+      }
+    }
+
+    async function sendResult(percentage, overallScore, overallTotal, overallPercentage, report) {
       const status = document.getElementById("emailStatus");
       status.textContent = "Sending your result to your teacher...";
       status.style.color = "var(--muted)";
+      const missedTopics = summarizeMistakes(report.answers);
       try {
         const response = await fetch(`https://formsubmit.co/ajax/${teacherEmail}`, {
           method: "POST",
@@ -720,6 +808,8 @@
             Percentage: `${percentage}%`,
             Cumulative_Best_Score: `${overallScore}/${overallTotal}`,
             Cumulative_Best_Percentage: `${overallPercentage}%`,
+            Questions_Wrong: report.answers.filter(answer => !answer.correct).length,
+            Areas_to_Review: missedTopics.length ? missedTopics.join("; ") : "No incorrect answers",
             Completed: "Yes",
             Completed_At: new Date().toLocaleString()
           })
@@ -729,7 +819,9 @@
         status.textContent = "Result sent to Mohamud Jama.";
         status.style.color = "var(--green)";
       } catch (error) {
-        status.textContent = "We could not send this result automatically. Please let your teacher know.";
+        status.textContent = progressTrackerUrl
+          ? "Email delivery failed. The quiz contacted your teacher's tracker, but cannot confirm that the report was saved."
+          : "Email delivery failed, and the private progress tracker is not connected yet.";
         status.style.color = "var(--red)";
       }
     }
