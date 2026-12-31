@@ -154,6 +154,8 @@
     .question-area h2 { max-width:720px; margin:12px 0 26px; font:700 clamp(27px,3.5vw,39px)/1.18 Georgia,"Times New Roman",serif; letter-spacing:-.025em; }
     .learning-tip { margin:0 0 18px; padding:13px 15px; border:1px solid #e5e3ff; border-radius:13px; color:#484681; background:#f6f5ff; font-size:14px; line-height:1.55; }
     .learning-tip strong { color:var(--primary-dark); }
+    .learning-tip-ar, .feedback-ar { display:block; margin-top:8px; direction:rtl; text-align:right; unicode-bidi:plaintext; font-family:Tahoma,Arial,sans-serif; line-height:1.7; }
+    .learning-tip-ar { color:#484681; }
     .options { display:grid; grid-template-columns:1fr 1fr; gap:11px; }
     .option {
       min-height:66px; display:flex; align-items:center; gap:13px; border:2px solid var(--line);
@@ -433,7 +435,7 @@
       "Adverbs of frequency": "Frequency adverbs usually go before the main verb, but after “be.”",
       "Careful statements": "Check whether a statement is about all people or only some; avoid making it stronger than the evidence.",
       "Paraphrasing": "When reporting information, choose one reporting structure and keep it grammatically complete.",
-      "Present perfect": "Look for time clues: a finished past time usually takes the past simple.",
+      "Present perfect": "Look for time clues and whether the action connects to now; a finished past time usually takes the past simple.",
       "Verb and noun forms": "Use the words around the gap, especially articles and adjectives, to identify the needed word form.",
       "Stating opinions": "After “should,” use the base form of the verb.",
       "Stating a purpose": "Ask what the action is intended to achieve, then choose a purpose structure that fits before a verb.",
@@ -472,6 +474,193 @@
       "Formal and casual style": "Use the situation to decide whether the clothes are for a special event or everyday wear.",
       "Fashion trends and fast fashion": "Separate a popular style from the quick, low-cost production model that follows changing styles."
     };
+    const arabicLearningTips = {
+      "Comparing two things": "عند المقارنة بين شيئين، استخدم صيغة المقارنة ثم كلمة than.",
+      "Word order": "تحقق من ترتيب الجملة المعتاد: الفاعل، ثم الفعل، ثم بقية المعلومات.",
+      "Joining with and and or": "استخدم and لربط الأفكار المثبتة، وor للاختيار بعد النفي.",
+      "but and whereas": "تُستخدم but وwhereas للمقارنة بين فكرتين؛ انتبه إلى موضع علامة الترقيم.",
+      "both and neither": "تشير both إلى الاثنين معًا، أما neither فهي تحمل معنى النفي أصلًا.",
+      "Rules and advice": "بعد الفعل الناقص مثل must، استخدم الفعل في صورته الأساسية.",
+      "Cause and effect": "ميّز بين السبب والنتيجة، ثم اختر أداة الربط المناسبة للعلاقة بينهما.",
+      "because and because of": "انظر إلى ما يأتي بعد الفراغ: جملة كاملة أم عبارة اسمية؟",
+      "Future possibility": "بعد الفعل الناقص مثل might، يأتي الفعل في صورته الأساسية.",
+      "Making suggestions": "تحقق من التركيب الذي يأتي بعد الصفة، وهل يحتاج إلى to ثم فعل.",
+      "First conditional": "في الشرط الأول، استخدم المضارع البسيط في جملة if وwill في جملة النتيجة.",
+      "if ... not and unless": "تعني unless «إذا لم»، لذلك لا تضف نفيًا آخر معها.",
+      "Comparatives and superlatives": "للتفضيل الأعلى استخدم -est أو most، ولا تجمع بينهما.",
+      "Adverbs of frequency": "تأتي ظروف التكرار عادةً قبل الفعل الرئيسي، لكنها تأتي بعد فعل be.",
+      "Careful statements": "تحقق مما إذا كانت العبارة تشمل الجميع أم بعضهم فقط؛ لا تجعل المعنى أوسع من الدليل.",
+      "Paraphrasing": "عند نقل المعلومة، اختر تركيبًا واحدًا للتعبير عنها وحافظ على اكتمال الجملة.",
+      "Present perfect": "انتبه إلى كلمات الزمن وإلى ارتباط الفعل بالحاضر؛ فالوقت الماضي المنتهي يأخذ غالبًا الماضي البسيط.",
+      "Verb and noun forms": "استخدم الكلمات المحيطة بالفراغ، مثل أدوات التنكير والصفات، لتحديد نوع الكلمة.",
+      "Stating opinions": "بعد should، استخدم الفعل في صورته الأساسية.",
+      "Stating a purpose": "فكّر في الهدف من الفعل، ثم اختر تركيب الغرض المناسب قبل الفعل.",
+      "Linking contrasting ideas": "استخدم أداة ربط واحدة للتعارض، وتحقق مما إذا كان يليها جملة أم عبارة اسمية.",
+      "Phrasal verbs": "تحقق مما إذا كان الفعل المركب يقبل الفصل، وأين يأتي المفعول به.",
+      "Making predictions": "ضع ظرف التأكد في موضعه الصحيح بالنسبة إلى الأفعال المساعدة والرئيسية.",
+      "Passive verb forms": "في المبني للمجهول، استخدم التصريف المناسب من be متبوعًا بالتصريف الثالث للفعل.",
+      "Defining relative clauses": "اختر اسم الوصل المناسب للشخص أو الشيء أو المكان الذي تصفه.",
+      "Non-defining relative clauses": "تُحاط المعلومات الإضافية بفواصل؛ استخدم اسم الوصل المناسب.",
+      "Advantages and disadvantages": "تعلّم تراكيب الاسم وحرف الجر الشائعة معًا كعبارة واحدة.",
+      "Multi-word prepositions": "تحقق مما يأتي بعد حرف الجر المركب؛ فكثيرًا ما يتبعه اسم أو فعل منتهٍ بـ ing.",
+      "already, just, yet and still": "استخدم دلالة الزمن وموضع الكلمة لتحدد إن كان الفعل مبكرًا أو حديثًا أو متوقعًا أو مستمرًا.",
+      "Already, just, yet and still": "استخدم دلالة الزمن وموضع الكلمة لتحدد إن كان الفعل مبكرًا أو حديثًا أو متوقعًا أو مستمرًا.",
+      "Predictions and expectations": "طابق صيغة الفعل مع الزمن، ومعنى كون الفعل مستمرًا في المستقبل.",
+      "Emphasis with do, does, did": "بعد do أو does أو did للتوكيد، استخدم الفعل الرئيسي في صورته الأساسية.",
+      "Describing graphs": "قبل الاسم، استخدم صيغة الكلمة التي تصفه.",
+      "Adding data to a sentence": "استخدم between مع and، واستخدم from مع to للتعبير عن مدى.",
+      "Approximations": "قارن الرقم بالعدد المطلوب: هل هو أقل منه قليلًا أم أعلى منه أم قريب منه؟",
+      "Conditional sentences": "حافظ على صيغة الشرط والنتيجة المناسبة، وتجنب وضع would في جملة if.",
+      "-ing words as subjects": "إذا بدأ الفعل المنتهي بـ ing الجملة، فتعامل معه على أنه الفاعل.",
+      "Brand": "فكّر في الاسم أو الهوية التي تساعد الناس على تمييز منتجات الشركة.",
+      "Retailers": "ميّز بين الشركات التي تبيع المنتجات والشركات التي تصنعها.",
+      "Manufacturers": "ابحث عن الشركة أو الأشخاص المسؤولين عن تصنيع المنتج.",
+      "Consumers": "فكّر في الأشخاص الذين يشترون السلع أو يستخدمونها.",
+      "Supply chain": "تتبّع رحلة المنتج من المواد الخام مرورًا بالتصنيع والتوصيل.",
+      "Labour costs": "فكّر في الأموال التي تدفعها الشركة مقابل عمل الموظفين ووقتهم.",
+      "Thrifting": "فكّر في البحث عن أغراض مستعملة بسعر مناسب.",
+      "Second-hand clothes": "ابحث عن العبارة التي تصف ملابس كان لها مالك سابق.",
+      "Sustainable fashion": "فكّر في خيارات وإنتاج الملابس التي تقلل الضرر البيئي.",
+      "Business profit": "فكّر فيما يتبقى للشركة بعد دفع نفقاتها.",
+      "Fabric": "فكّر في المادة التي تُصنع منها الملابس.",
+      "Collections": "يعرض مصممو الأزياء عادةً مجموعة من القطع المترابطة لموسم واحد.",
+      "Dress codes": "ابحث عن القواعد التي تحدد الملابس المناسبة لمكان أو موقف معين.",
+      "Tailoring": "فكّر في تعديل الملابس أو صنعها لتناسب شخصًا معينًا.",
+      "Formal and casual style": "استخدم الموقف لتحدد هل الملابس مناسبة لمناسبة خاصة أم للاستخدام اليومي.",
+      "Fashion trends and fast fashion": "ميّز بين الأسلوب الشائع وبين إنتاج الملابس بسرعة وبتكلفة منخفضة لمواكبة الأساليب المتغيرة."
+    };
+    const englishStageTips = [
+      [
+        "Think about the polite words people exchange when they are introduced.",
+        "Choose a word describing size, not speed or condition.",
+        "Match the verb form to a singular third-person subject.",
+        "Think about what people wear with socks.",
+        "Think of the temperature associated with ice and snow.",
+        "Check the first sound of the singular noun after the gap.",
+        "Think about the feeling people often have before eating.",
+        "Think of a place where people can read and borrow books.",
+        "Look for a question word and the punctuation that ends a question.",
+        "Think about the part of the day after sunrise."
+      ],
+      [
+        "The article before the gap signals which kind of word is needed.",
+        "Check which word class completes the clause after its subject.",
+        "Look for a purpose expression that can come before a base verb.",
+        "Choose a contrast linker that can introduce a complete clause.",
+        "Think about the verb commonly used with physical activity.",
+        "Focus on the result of drinking enough water in hot weather.",
+        "Check which word class fits the pattern “is ___ to + verb.”",
+        "Check where a certainty adverb usually sits after “will.”",
+        "Match the relative word to a person.",
+        "Match the relative word to a place.",
+        "Check the preposition that commonly follows “advantage.”",
+        "Check the preposition that commonly follows “effect.”",
+        "The missing prefix should describe doing something one more time.",
+        "The missing prefix should describe doing something incorrectly.",
+        "Choose the phrasal verb that describes beginning a hobby or activity.",
+        "Check the word order of this inseparable three-part phrasal verb.",
+        "Choose the adjective form that describes someone's feeling.",
+        "Choose the adjective form that describes how the students felt.",
+        "A completed event in the past needs a past passive form.",
+        "After the modal, check the required structure for a passive verb.",
+        "The verb after “make + person” has a special base-form pattern.",
+        "Choose the verb that commonly goes with schoolwork called an assignment.",
+        "Choose the relative word that shows something belongs to the student.",
+        "Use one contrast linker; avoid repeating the contrast with another."
+      ],
+      [
+        "The sentence needs the noun form of the word in brackets.",
+        "Check the verb form that follows “to” when it marks an infinitive.",
+        "Choose a contrast linker that can introduce a subject and verb.",
+        "Choose a purpose linker whose following clause has its own subject.",
+        "Choose a possibility modal that can be followed by a base verb.",
+        "Check the usual position of a certainty adverb in a negative prediction.",
+        "The relative word should show that something belongs to the engineer.",
+        "Commas mark extra information; choose a relative word for a thing.",
+        "Check the preposition that commonly follows “solution.”",
+        "Check the preposition used with “increase” before a time period.",
+        "The prefix should express that something has several uses.",
+        "The prefix “pre-” gives a clue about time.",
+        "Choose the phrasal verb that means continuing an activity.",
+        "Choose the phrasal verb that means caring for someone or something.",
+        "Choose an adjective for a person who expects a positive outcome.",
+        "Choose the adjective form describing how the students felt.",
+        "“Since” signals a connection to now; check the plural passive form.",
+        "After a modal, the passive needs an auxiliary and a past participle.",
+        "A completed event at a finished past time uses the past passive.",
+        "Look for the structure used to describe the material a product uses.",
+        "After “make + person,” check whether the verb needs “to.”",
+        "Choose the verb that commonly goes with “discovery.”",
+        "In this relative clause, avoid repeating an object that is already there.",
+        "A completed event in the past needs “was/were” and a past participle."
+      ]
+    ];
+    const arabicStageHints = [
+      [
+        "تُقال هذه العبارة عندما يعرّفك شخص على شخص آخر.",
+        "ابحث عن الكلمة التي تعني عكس «صغير جدًا».",
+        "مع she في المضارع البسيط، أضف s إلى الفعل.",
+        "فكّر فيما ترتديه في قدميك عند المشي خارجًا.",
+        "فكّر في الثلج والجليد.",
+        "استخدم أداة التنكير قبل اسم مفرد يبدأ بصوت ساكن.",
+        "قد يشعر الشخص بهذا الإحساس قبل تناول الطعام.",
+        "ابحث عن المكان الذي يحتوي على كتب كثيرة للقراءة.",
+        "ابحث عن كلمة استفهام وعلامة سؤال.",
+        "يأتي هذا الوقت بعد شروق الشمس."
+      ],
+      [
+        "بعد an نحتاج إلى اسم.",
+        "تحتاج الجملة إلى فعل بعد الفاعل Doctors.",
+        "استخدم عبارة الغرض هذه قبل الفعل بصورته الأساسية.",
+        "تأتي أداة الربط هذه قبل جملة تحتوي على فاعل وفعل.",
+        "اختر الفعل الذي يُستخدم عادةً مع exercise.",
+        "تعني هذه العبارة أن الجسم يحتوي على كمية كافية من الماء.",
+        "أكمل تركيب is ___ to بفعل وصف.",
+        "ضع ظرف التأكد بعد will.",
+        "اختر اسم الوصل الذي يُستخدم للأشخاص.",
+        "اختر اسم الوصل الذي يُستخدم للأماكن.",
+        "تعلّم الاسم وحرف الجر المصاحب له معًا.",
+        "تأتي عبارة have an effect مع حرف جر ثابت.",
+        "ابحث عن السابقة التي تعني «مرة أخرى».",
+        "ابحث عن السابقة التي تعني «بطريقة خاطئة».",
+        "يعني هذا الفعل المركب البدء بنشاط جديد.",
+        "لا يُفصل هذا الفعل المركب المكوّن من ثلاثة أجزاء.",
+        "استخدم الصفة المنتهية بـ ed لوصف شعور الشخص.",
+        "اختر الصفة التي تصف شعور الشخص.",
+        "في المبني للمجهول بالماضي، استخدم was أو were مع التصريف الثالث.",
+        "بعد الفعل الناقص، يتكوّن المبني للمجهول من be والتصريف الثالث.",
+        "بعد make ثم الشخص، استخدم الفعل بصورته الأساسية.",
+        "اختر الفعل الذي يُستخدم عادةً مع assignment.",
+        "يُظهر اسم الوصل هذا معنى الملكية.",
+        "لا تستخدم but مع although في الجملة نفسها."
+      ],
+      [
+        "يحتاج الفراغ إلى اسم مشتق من consume.",
+        "بعد to، استخدم الفعل بصورته الأساسية.",
+        "يمكن أن تأتي أداة الربط هذه قبل جملة فيها فاعل وفعل.",
+        "اختر أداة الغرض التي يتبعها فاعل وفعل مساعد.",
+        "اختر فعلًا ناقصًا يدل على الاحتمال، ثم استخدم الفعل الأساسي.",
+        "في التنبؤ المنفي، يأتي الظرف قبل won't.",
+        "يُظهر اسم الوصل أن الاختراع يعود إلى المهندس.",
+        "في المعلومة الإضافية المحصورة بين فاصلتين، استخدم which للشيء.",
+        "يأتي مع الاسم solution حرف جر ثابت.",
+        "تأتي عبارة an increase مع حرف جر ثابت.",
+        "ابحث عن السابقة التي تعني «متعدد» أو «كثير».",
+        "تعني السابقة pre معنى «قبل».",
+        "اختر الفعل المركب الذي يعني «استمر».",
+        "اختر الفعل المركب الذي يعني «اعتنِ بـ».",
+        "تصف هذه الصفة شخصًا يتوقع نتيجة إيجابية.",
+        "استخدم الصفة المنتهية بـ ed لوصف شعور الأشخاص.",
+        "مع since، استخدم المضارع التام للمجهول، وراعِ أن الفاعل جمع.",
+        "يتكوّن المبني للمجهول بعد الفعل الناقص من الفعل الناقص ثم be والتصريف الثالث.",
+        "استخدم الماضي البسيط للمجهول لحدث انتهى في الماضي.",
+        "استخدم is made from لوصف المادة التي صُنع منها الشيء.",
+        "بعد make ثم الشخص، استخدم الفعل الأساسي من دون to.",
+        "اختر الفعل الذي يأتي عادةً مع discovery.",
+        "لا تكرر ضمير المفعول به بعد جملة الوصل.",
+        "يتكوّن المبني للمجهول في الماضي من was أو were والتصريف الثالث."
+      ]
+    ];
     const welcome = document.getElementById("welcome");
     const dashboard = document.getElementById("dashboard");
     const quiz = document.getElementById("quiz");
@@ -697,12 +886,27 @@
         : currentLevel === 1
           ? "Look for grammar clues around the gap, then check that the complete sentence sounds correct."
           : "Use the sentence context and grammar around the gap to test each option.";
-      const tip = learningTips[item.topic || item.t] || genericTip;
+      const tip = learningTips[item.topic || item.t] ||
+        (englishStageTips[currentLevel] && englishStageTips[currentLevel][currentQuestion]) ||
+        genericTip;
+      const arabicGenericTip = currentLevel === 0
+        ? "اقرأ السؤال كاملًا، وحدد المطلوب، ثم قارن كل خيار بسياق السؤال."
+        : currentLevel === 1
+          ? "ابحث عن القرائن النحوية حول الفراغ، ثم تحقق من صحة الجملة كاملة."
+          : "استخدم سياق الجملة والقواعد حول الفراغ لاختبار كل خيار.";
+      const arabicTip = arabicLearningTips[item.topic || item.t] ||
+        (arabicStageHints[currentLevel] && arabicStageHints[currentLevel][currentQuestion]) ||
+        arabicGenericTip;
       const tipElement = document.getElementById("learningTip");
       tipElement.replaceChildren();
       const tipLabel = document.createElement("strong");
       tipLabel.textContent = "Before you answer · Quick tip: ";
-      tipElement.append(tipLabel, document.createTextNode(tip));
+      const tipArabic = document.createElement("span");
+      tipArabic.className = "learning-tip-ar";
+      tipArabic.lang = "ar";
+      tipArabic.dir = "rtl";
+      tipArabic.textContent = `قبل الإجابة · نصيحة سريعة: ${arabicTip}`;
+      tipElement.append(tipLabel, document.createTextNode(tip), tipArabic);
       document.getElementById("progressText").textContent = `${currentQuestion + 1} / ${total}`;
       document.getElementById("progressBar").style.width = `${((currentQuestion + 1) / total) * 100}%`;
       document.getElementById("feedback").textContent = "";
@@ -736,6 +940,7 @@
       const selected = Number(button.dataset.index);
       const item = levels[currentLevel].questions[currentQuestion];
       const explanation = getQuestionExplanation(item);
+      const arabicExplanation = getArabicQuestionExplanation(item);
       const section = currentLevel === 3 ? currentSetTitle : levels[currentLevel].shortTitle;
       currentResponses.push({
         number: currentQuestion + 1,
@@ -756,11 +961,11 @@
       });
       if (selected === item.a) {
         score++;
-        feedback.textContent = `Correct. Explanation: ${explanation}`;
+        showAnswerFeedback(feedback, `Correct. Explanation: ${explanation}`, `إجابة صحيحة. التوضيح: ${arabicExplanation}`);
         feedback.className = "feedback good";
       } else {
         const correctAnswer = item.o[item.a].replace(/[.!?]+$/, "");
-        feedback.textContent = `Not quite. The correct answer is ${correctAnswer}. Explanation: ${explanation}`;
+        showAnswerFeedback(feedback, `Not quite. The correct answer is ${correctAnswer}. Explanation: ${explanation}`, `إجابة غير صحيحة. الإجابة الصحيحة هي: ${item.o[item.a]}. التوضيح: ${arabicExplanation}`);
         feedback.className = "feedback bad";
       }
       nextBtn.disabled = false;
@@ -770,6 +975,22 @@
     function getQuestionExplanation(item) {
       return item.explanation || item.e || item.h ||
         `Review the question context and why “${item.o[item.a]}” best completes it.`;
+    }
+
+    function getArabicQuestionExplanation(item) {
+      return arabicLearningTips[item.topic || item.t] ||
+        (arabicStageHints[currentLevel] && arabicStageHints[currentLevel][currentQuestion]) ||
+        "راجع سياق السؤال والقاعدة المرتبطة به، وفكّر في سبب ملاءمة الإجابة الصحيحة.";
+    }
+
+    function showAnswerFeedback(element, englishText, arabicText) {
+      element.textContent = englishText;
+      const arabicNote = document.createElement("span");
+      arabicNote.className = "feedback-ar";
+      arabicNote.lang = "ar";
+      arabicNote.dir = "rtl";
+      arabicNote.textContent = arabicText;
+      element.append(arabicNote);
     }
 
     nextBtn.addEventListener("click", () => {
