@@ -1,7 +1,8 @@
 # English Adventure
 
 Public ESL quiz for Mohamud Jama's students. Unlock 3 includes a mixed review,
-full question banks for Units 1–8, and Unit 7 Fashion practice.
+full question banks for Units 1–8, and Unit 7 Fashion practice. Each question
+shows a short learning tip before the student answers and an explanation after.
 
 ## Private progress tracker setup
 

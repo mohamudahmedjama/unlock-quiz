@@ -152,6 +152,8 @@
     .question-area { display:flex; flex-direction:column; justify-content:center; padding:45px 58px; }
     .question-count { color:var(--primary); font-size:12px; font-weight:900; text-transform:uppercase; letter-spacing:.12em; }
     .question-area h2 { max-width:720px; margin:12px 0 26px; font:700 clamp(27px,3.5vw,39px)/1.18 Georgia,"Times New Roman",serif; letter-spacing:-.025em; }
+    .learning-tip { margin:0 0 18px; padding:13px 15px; border:1px solid #e5e3ff; border-radius:13px; color:#484681; background:#f6f5ff; font-size:14px; line-height:1.55; }
+    .learning-tip strong { color:var(--primary-dark); }
     .options { display:grid; grid-template-columns:1fr 1fr; gap:11px; }
     .option {
       min-height:66px; display:flex; align-items:center; gap:13px; border:2px solid var(--line);
@@ -289,6 +291,7 @@
         <div class="question-area">
           <div class="question-count" id="questionCount"></div>
           <h2 id="questionText"></h2>
+          <div class="learning-tip" id="learningTip" role="note"></div>
           <div class="options" id="options"></div>
           <div class="feedback" id="feedback" aria-live="polite"></div>
           <div class="question-actions">
@@ -413,6 +416,62 @@
 
     const teacherEmail = "mohamud.jama@alasala.edu.sa";
     const progressTrackerUrl = document.querySelector('meta[name="progress-tracker-url"]').content.trim();
+    const learningTips = {
+      "Comparing two things": "For two people or things, use a comparative adjective followed by “than.”",
+      "Word order": "Check the usual English order: subject, verb, then the other information.",
+      "Joining with and and or": "Use “and” to join positive ideas and “or” after a negative for alternatives.",
+      "but and whereas": "“But” and “whereas” contrast two ideas; check the punctuation around the contrast.",
+      "both and neither": "“Both” refers to two together; “neither” already makes a negative meaning.",
+      "Rules and advice": "After a modal verb such as “must,” use the base form of the next verb.",
+      "Cause and effect": "Separate the reason from the result, then choose the connector that matches their relationship.",
+      "because and because of": "Check what follows the gap: a full subject-and-verb clause or a noun phrase.",
+      "Future possibility": "A modal such as “might” is followed by a base verb.",
+      "Making suggestions": "Look at the structure after the adjective to see whether it needs “to” plus a verb.",
+      "First conditional": "In a first conditional, use the present simple in the “if” part and “will” in the result.",
+      "if ... not and unless": "“Unless” already means “if not,” so avoid adding another negative.",
+      "Comparatives and superlatives": "For the highest degree, use either an “-est” form or “most,” not both.",
+      "Adverbs of frequency": "Frequency adverbs usually go before the main verb, but after “be.”",
+      "Careful statements": "Check whether a statement is about all people or only some; avoid making it stronger than the evidence.",
+      "Paraphrasing": "When reporting information, choose one reporting structure and keep it grammatically complete.",
+      "Present perfect": "Look for time clues: a finished past time usually takes the past simple.",
+      "Verb and noun forms": "Use the words around the gap, especially articles and adjectives, to identify the needed word form.",
+      "Stating opinions": "After “should,” use the base form of the verb.",
+      "Stating a purpose": "Ask what the action is intended to achieve, then choose a purpose structure that fits before a verb.",
+      "Linking contrasting ideas": "Use one contrast linker at a time; check whether it is followed by a clause or a noun phrase.",
+      "Phrasal verbs": "Check whether the phrasal verb can be separated and where its object belongs.",
+      "Making predictions": "Place certainty adverbs carefully around auxiliary and main verbs.",
+      "Passive verb forms": "In a passive sentence, use the correct form of “be” followed by a past participle.",
+      "Defining relative clauses": "Choose a relative word that matches the person, thing, or place being described.",
+      "Non-defining relative clauses": "Extra information is set off with commas; use an appropriate relative pronoun.",
+      "Advantages and disadvantages": "Learn common noun-and-preposition combinations as a complete phrase.",
+      "Multi-word prepositions": "Check what follows the phrase: many multi-word prepositions take a noun or an “-ing” form.",
+      "already, just, yet and still": "Use the time clue and word position to decide whether the action is early, recent, expected, or continuing.",
+      "Predictions and expectations": "Match the verb form to the time and whether the action will be in progress.",
+      "Emphasis with do, does, did": "After emphatic “do,” “does,” or “did,” keep the main verb in its base form.",
+      "Describing graphs": "Before a noun, use the form of a word that describes it.",
+      "Adding data to a sentence": "Use “between” with “and”; use “from” with “to” for ranges.",
+      "Approximations": "Compare the number with the target: is it slightly below, above, or close to it?",
+      "Conditional sentences": "Keep the result and condition clauses in the right forms; avoid putting “would” in an “if” clause.",
+      "-ing words as subjects": "When an activity begins the sentence, treat the “-ing” phrase as the subject.",
+      "Already, just, yet and still": "Use the time clue and word position to decide whether the action is early, recent, expected, or continuing.",
+      "Multi-word prepositions": "Check what follows the phrase: many multi-word prepositions take a noun or an “-ing” form.",
+      "Brand": "Think about the name or identity that helps people recognize a company's products.",
+      "Retailers": "Distinguish businesses that sell products from businesses that make them.",
+      "Manufacturers": "Look for the company or people responsible for making a product.",
+      "Consumers": "Think about the people who buy or use goods and services.",
+      "Supply chain": "Follow a product's journey from its raw materials through production and delivery.",
+      "Labour costs": "Think about the money a business pays for workers and their time.",
+      "Thrifting": "Consider the activity of finding affordable, previously owned items.",
+      "Second-hand clothes": "Look for the phrase describing clothes that had a previous owner.",
+      "Sustainable fashion": "Think about clothing choices and production that reduce environmental harm.",
+      "Business profit": "Consider what remains after a business pays its expenses.",
+      "Fabric": "Think about the material used to make clothing.",
+      "Collections": "Designers often present a group of related pieces for a season.",
+      "Dress codes": "Look for rules that say what clothing is suitable in a place or situation.",
+      "Tailoring": "Think about adjusting or making clothes so they fit a person.",
+      "Formal and casual style": "Use the situation to decide whether the clothes are for a special event or everyday wear.",
+      "Fashion trends and fast fashion": "Separate a popular style from the quick, low-cost production model that follows changing styles."
+    };
     const welcome = document.getElementById("welcome");
     const dashboard = document.getElementById("dashboard");
     const quiz = document.getElementById("quiz");
@@ -633,6 +692,17 @@
       const sectionLabel = item.section && item.section !== currentSetTitle ? ` · ${item.section}` : "";
       document.getElementById("questionCount").textContent = `${levels[currentLevel].shortTitle}${currentLevel === 3 ? ` · ${currentSetTitle}` : ""}${sectionLabel} · Question ${currentQuestion + 1}`;
       document.getElementById("questionText").textContent = item.q;
+      const genericTip = currentLevel === 0
+        ? "Read the whole question, identify what it asks, and compare every option with the context."
+        : currentLevel === 1
+          ? "Look for grammar clues around the gap, then check that the complete sentence sounds correct."
+          : "Use the sentence context and grammar around the gap to test each option.";
+      const tip = learningTips[item.topic || item.t] || genericTip;
+      const tipElement = document.getElementById("learningTip");
+      tipElement.replaceChildren();
+      const tipLabel = document.createElement("strong");
+      tipLabel.textContent = "Before you answer · Quick tip: ";
+      tipElement.append(tipLabel, document.createTextNode(tip));
       document.getElementById("progressText").textContent = `${currentQuestion + 1} / ${total}`;
       document.getElementById("progressBar").style.width = `${((currentQuestion + 1) / total) * 100}%`;
       document.getElementById("feedback").textContent = "";
@@ -665,6 +735,7 @@
       answered = true;
       const selected = Number(button.dataset.index);
       const item = levels[currentLevel].questions[currentQuestion];
+      const explanation = getQuestionExplanation(item);
       const section = currentLevel === 3 ? currentSetTitle : levels[currentLevel].shortTitle;
       currentResponses.push({
         number: currentQuestion + 1,
@@ -675,7 +746,7 @@
         selectedAnswer: item.o[selected],
         correctAnswer: item.o[item.a],
         correct: selected === item.a,
-        explanation: item.explanation || item.e || ""
+        explanation
       });
       const feedback = document.getElementById("feedback");
       document.querySelectorAll(".option").forEach((option, index) => {
@@ -685,16 +756,20 @@
       });
       if (selected === item.a) {
         score++;
-        feedback.textContent = item.explanation
-          ? `Correct. ${item.explanation}`
-          : "Excellent — that's correct!";
+        feedback.textContent = `Correct. Explanation: ${explanation}`;
         feedback.className = "feedback good";
       } else {
-        feedback.textContent = `Good try — the answer is ${item.o[item.a]}.${item.explanation ? ` Learning note: ${item.explanation}` : ""}`;
+        const correctAnswer = item.o[item.a].replace(/[.!?]+$/, "");
+        feedback.textContent = `Not quite. The correct answer is ${correctAnswer}. Explanation: ${explanation}`;
         feedback.className = "feedback bad";
       }
       nextBtn.disabled = false;
       hintBtn.style.visibility = "hidden";
+    }
+
+    function getQuestionExplanation(item) {
+      return item.explanation || item.e || item.h ||
+        `Review the question context and why “${item.o[item.a]}” best completes it.`;
     }
 
     nextBtn.addEventListener("click", () => {
