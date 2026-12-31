@@ -1,9 +1,13 @@
 # English Adventure
 
 Public ESL quiz for Mohamud Jama's students. Unlock 3 includes a mixed review,
-full question banks for Units 1–8, and Unit 7 Fashion practice. Each question
-shows a short learning tip in English and Arabic before the student answers,
-then feedback and an explanation in both languages afterward.
+full grammar question banks for Units 1–8, Unit 7 Fashion practice, and a
+separate eight-unit vocabulary library. The vocabulary library contains 414
+words with definitions and 80 supplied example sentences. Each practice
+question shows a short learning tip in English and Arabic before the student
+answers, then feedback and an explanation in both languages afterward.
+The uploaded project contains vocabulary practice only; it does not include the
+Reading, Writing, Listening, or Speaking question materials.
 
 ## Private progress tracker setup
 

@@ -130,6 +130,8 @@
     .library-head { display:flex; align-items:flex-end; justify-content:space-between; gap:18px; margin-bottom:25px; }
     .library-head h2 { margin:8px 0; font:700 clamp(32px,4vw,46px)/1.1 Georgia,"Times New Roman",serif; letter-spacing:-.035em; }
     .library-head p { margin:6px 0 0; color:var(--muted); }
+    .library-groups { display:grid; gap:30px; }
+    .library-group h3 { margin:0 0 12px; color:var(--primary-dark); font-size:18px; }
     .library-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
     .library-card { display:flex; align-items:center; gap:15px; min-height:88px; padding:15px; border:1px solid var(--line); border-radius:16px; color:var(--ink); background:#fff; text-align:left; transition:.16s; }
     .library-card:hover { border-color:#c4c0fa; background:#fbfaff; transform:translateY(-2px); }
@@ -270,11 +272,11 @@
           <div>
             <div class="eyebrow">Unlock 3 · Practice library</div>
             <h2 id="libraryTitle">Choose a question set</h2>
-            <p>Study a complete unit bank, practise fashion, or try a mixed review.</p>
+            <p>Choose a grammar or vocabulary set by unit, or try a balanced mixed review.</p>
           </div>
           <button class="secondary-btn" id="libraryBack">← All levels</button>
         </div>
-        <div class="library-grid" id="unitList"></div>
+        <div class="library-groups" id="unitList"></div>
       </section>
 
       <section class="quiz" id="quiz" aria-labelledby="questionText">
@@ -322,6 +324,7 @@
 
   <script src="./level4-question-bank.js"></script>
   <script src="./unit7-fashion-questions.js"></script>
+  <script src="./unlock3-vocabulary.js"></script>
   <script>
     const levels = [
       {
@@ -528,6 +531,40 @@
       "Tailoring": "فكّر في تعديل الملابس أو صنعها لتناسب شخصًا معينًا.",
       "Formal and casual style": "استخدم الموقف لتحدد هل الملابس مناسبة لمناسبة خاصة أم للاستخدام اليومي.",
       "Fashion trends and fast fashion": "ميّز بين الأسلوب الشائع وبين إنتاج الملابس بسرعة وبتكلفة منخفضة لمواكبة الأساليب المتغيرة."
+    };
+    const vocabularyUnitTips = {
+      Animals: {
+        en: "Use the definition and the animal context to identify the matching word.",
+        ar: "استخدم التعريف وسياق الحيوانات لتحديد الكلمة المناسبة."
+      },
+      Environment: {
+        en: "Look for clues about nature, pollution, resources, and protecting the planet.",
+        ar: "ابحث عن قرائن تتعلق بالطبيعة والتلوث والموارد وحماية البيئة."
+      },
+      Transport: {
+        en: "Use clues about travel, roads, public transport, and journeys.",
+        ar: "استخدم القرائن المتعلقة بالسفر والطرق ووسائل النقل والرحلات."
+      },
+      "Customs and traditions": {
+        en: "Think about shared practices, celebrations, and ways of life.",
+        ar: "فكّر في العادات المشتركة والاحتفالات وأساليب الحياة."
+      },
+      "Health and fitness": {
+        en: "Look for clues about the body, food, exercise, and wellbeing.",
+        ar: "ابحث عن قرائن تتعلق بالجسم والطعام والتمارين والصحة."
+      },
+      "Discovery and invention": {
+        en: "Use clues about finding, creating, testing, and learning something new.",
+        ar: "استخدم القرائن المتعلقة بالاكتشاف والاختراع والتجربة والتعلّم."
+      },
+      Fashion: {
+        en: "Look for clues about clothes, materials, style, and what people wear.",
+        ar: "ابحث عن قرائن تتعلق بالملابس والمواد والأناقة وما يرتديه الناس."
+      },
+      Economics: {
+        en: "Use clues about money, prices, work, businesses, and spending.",
+        ar: "استخدم القرائن المتعلقة بالمال والأسعار والعمل والشركات والإنفاق."
+      }
     };
     const englishStageTips = [
       [
@@ -752,17 +789,40 @@
         const count = window.LEVEL4_QUESTION_BANK.filter(item => item.u === unit).length;
         return { mode: `unit-${unit}`, title: `Unit ${unit}`, description: `${count} questions · complete unit bank`, icon: "📘" };
       });
-      const sets = [
+      const grammarSets = [
         { mode: "mixed", title: "Mixed Review", description: "100 questions · balanced across Units 1–8", icon: "🎓" },
         ...unitCards,
         { mode: "fashion", title: "Unit 7 · Fashion", description: "40 questions · grammar, expressions, and fashion vocabulary", icon: "👗" }
       ];
-      document.getElementById("unitList").innerHTML = sets.map(set => `
+      if (!Array.isArray(window.UNLOCK3_VOCABULARY)) {
+        throw new Error("The vocabulary library could not be loaded.");
+      }
+      const unitTitles = [...new Map(window.UNLOCK3_VOCABULARY.map(item => [item.unit, item.unitTitle]))];
+      const vocabularySets = [
+        { mode: "vocabulary-mixed", title: "Mixed Vocabulary Review", description: "100 questions · balanced across Units 1–8", icon: "🔤" },
+        ...unitTitles.map(([unit, title]) => ({
+          mode: `vocabulary-unit-${unit}`,
+          title: `Unit ${unit} · ${title} Vocabulary`,
+          description: `${window.UNLOCK3_VOCABULARY.filter(item => item.unit === unit).length} words · definitions and selected examples`,
+          icon: "📖"
+        }))
+      ];
+      const renderCards = sets => sets.map(set => `
         <button class="library-card" data-mode="${set.mode}">
           <span class="library-icon" aria-hidden="true">${set.icon}</span>
           <span><strong>${set.title}</strong><small>${set.description}</small></span>
         </button>
       `).join("");
+      document.getElementById("unitList").innerHTML = `
+        <section class="library-group" aria-labelledby="grammarSetsTitle">
+          <h3 id="grammarSetsTitle">Grammar and fashion</h3>
+          <div class="library-grid">${renderCards(grammarSets)}</div>
+        </section>
+        <section class="library-group" aria-labelledby="vocabularySetsTitle">
+          <h3 id="vocabularySetsTitle">Vocabulary · Units 1–8</h3>
+          <div class="library-grid">${renderCards(vocabularySets)}</div>
+        </section>
+      `;
       document.querySelectorAll("#unitList [data-mode]").forEach(button =>
         button.addEventListener("click", () => startLevel(3, button.dataset.mode))
       );
@@ -785,6 +845,15 @@
         } else if (selectedSet === "fashion") {
           currentSetTitle = "Unit 7 · Fashion";
           levels[currentLevel].questions = buildFashionQuestionSet();
+        } else if (selectedSet === "vocabulary-mixed") {
+          currentSetTitle = "Mixed Vocabulary Review";
+          levels[currentLevel].questions = buildVocabularyQuestionSet();
+        } else if (selectedSet.startsWith("vocabulary-unit-")) {
+          const unit = Number(selectedSet.replace("vocabulary-unit-", ""));
+          const vocabulary = window.UNLOCK3_VOCABULARY.find(item => item.unit === unit);
+          if (!vocabulary) throw new Error(`No vocabulary is available for Unit ${unit}.`);
+          currentSetTitle = `Unit ${unit} · ${vocabulary.unitTitle} Vocabulary`;
+          levels[currentLevel].questions = buildVocabularyQuestionSet(unit);
         } else {
           const unit = Number(selectedSet.replace("unit-", ""));
           currentSetTitle = `Unit ${unit} · Full bank`;
@@ -834,6 +903,70 @@
         [unitQuestions[i], unitQuestions[j]] = [unitQuestions[j], unitQuestions[i]];
       }
       return unitQuestions.map(formatLevel4Question);
+    }
+
+    function shuffleQuestions(items) {
+      const shuffled = [...items];
+      for (let index = shuffled.length - 1; index > 0; index--) {
+        const swapIndex = Math.floor(Math.random() * (index + 1));
+        [shuffled[index], shuffled[swapIndex]] = [shuffled[swapIndex], shuffled[index]];
+      }
+      return shuffled;
+    }
+
+    function buildVocabularyQuestionSet(unit) {
+      const bank = window.UNLOCK3_VOCABULARY;
+      if (!Array.isArray(bank) || bank.length !== 414) {
+        throw new Error("The eight-unit vocabulary library could not be loaded.");
+      }
+      let selected;
+      if (unit) {
+        selected = bank.filter(item => item.unit === unit);
+        if (!selected.length) throw new Error(`No vocabulary is available for Unit ${unit}.`);
+      } else {
+        selected = [];
+        for (let unitNumber = 1; unitNumber <= 8; unitNumber++) {
+          const unitWords = bank.filter(item => item.unit === unitNumber);
+          const questionCount = unitNumber <= 4 ? 13 : 12;
+          if (unitWords.length < questionCount) {
+            throw new Error(`Not enough vocabulary is available for Unit ${unitNumber}.`);
+          }
+          selected.push(...shuffleQuestions(unitWords).slice(0, questionCount));
+        }
+      }
+
+      return shuffleQuestions(selected).map(item => {
+        const unitWords = bank.filter(candidate => candidate.unit === item.unit);
+        let distractors = unitWords.filter(candidate =>
+          candidate.word.toLowerCase() !== item.word.toLowerCase() &&
+          candidate.meaning.toLowerCase() !== item.meaning.toLowerCase()
+        );
+        if (distractors.length < 3) {
+          distractors = bank.filter(candidate =>
+            candidate.word.toLowerCase() !== item.word.toLowerCase() &&
+            candidate.meaning.toLowerCase() !== item.meaning.toLowerCase()
+          );
+        }
+        const choices = shuffleQuestions([
+          item.word,
+          ...shuffleQuestions(distractors).slice(0, 3).map(candidate => candidate.word)
+        ]);
+        const example = item.sentence ? item.sentence.replace("_", item.word) : "";
+        return {
+          q: `Choose the word that matches this meaning: ${item.meaning}`,
+          o: choices,
+          a: choices.indexOf(item.word),
+          unit: item.unit,
+          skill: "Vocabulary",
+          topic: `${item.unitTitle} vocabulary`,
+          vocabularyWord: item.word,
+          vocabularyMeaning: item.meaning,
+          vocabularyExample: example,
+          explanation: `"${item.word}" means ${item.meaning}.${example ? ` Example: ${example}` : ""}`,
+          hint: "Use the definition and topic clues to think of a word with this meaning.",
+          section: `Unit ${item.unit} · ${item.unitTitle} vocabulary`
+        };
+      });
     }
 
     function formatLevel4Question(item) {
@@ -886,7 +1019,8 @@
         : currentLevel === 1
           ? "Look for grammar clues around the gap, then check that the complete sentence sounds correct."
           : "Use the sentence context and grammar around the gap to test each option.";
-      const tip = learningTips[item.topic || item.t] ||
+      const vocabTip = item.vocabularyWord ? vocabularyUnitTips[item.topic.replace(/ vocabulary$/, "")] : null;
+      const tip = (vocabTip && vocabTip.en) || learningTips[item.topic || item.t] ||
         (englishStageTips[currentLevel] && englishStageTips[currentLevel][currentQuestion]) ||
         genericTip;
       const arabicGenericTip = currentLevel === 0
@@ -894,7 +1028,7 @@
         : currentLevel === 1
           ? "ابحث عن القرائن النحوية حول الفراغ، ثم تحقق من صحة الجملة كاملة."
           : "استخدم سياق الجملة والقواعد حول الفراغ لاختبار كل خيار.";
-      const arabicTip = arabicLearningTips[item.topic || item.t] ||
+      const arabicTip = (vocabTip && vocabTip.ar) || arabicLearningTips[item.topic || item.t] ||
         (arabicStageHints[currentLevel] && arabicStageHints[currentLevel][currentQuestion]) ||
         arabicGenericTip;
       const tipElement = document.getElementById("learningTip");
@@ -978,6 +1112,10 @@
     }
 
     function getArabicQuestionExplanation(item) {
+      if (item.vocabularyWord) {
+        const example = item.vocabularyExample ? `، مثال: «${item.vocabularyExample}»` : "";
+        return `معنى كلمة «${item.vocabularyWord}» هو: ${item.vocabularyMeaning}${example}`;
+      }
       return arabicLearningTips[item.topic || item.t] ||
         (arabicStageHints[currentLevel] && arabicStageHints[currentLevel][currentQuestion]) ||
         "راجع سياق السؤال والقاعدة المرتبطة به، وفكّر في سبب ملاءمة الإجابة الصحيحة.";
